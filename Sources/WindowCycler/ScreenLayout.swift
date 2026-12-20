@@ -1,30 +1,45 @@
 import AppKit
 import CycleCore
 
-/// The windows on the display the user is working in, front to back.
-struct WindowStack {
-    let displayID: CGDirectDisplayID
-    let windows: [AccessibilityWindow]
+/// The displays and where the user is working, at one moment.
+@MainActor
+struct ScreenLayout {
+    let activeDisplay: CGDirectDisplayID
+    /// The other displays, in the order to visit them.
+    let otherDisplays: [CGDirectDisplayID]
 
-    @MainActor
-    static func onActiveDisplay() -> WindowStack? {
+    private let focusedWindow: AccessibilityWindow?
+    private let displays: [CGDirectDisplayID]
+    private let frames: [CGRect]
+
+    static func current() -> ScreenLayout? {
         let focused = NSWorkspace.shared.frontmostApplication.flatMap {
             AccessibilityWindow.focusedWindow(of: $0.processIdentifier)
         }
         let displays = activeDisplays()
         let frames = displays.map(CGDisplayBounds)
 
-        let focusedDisplay = focused?.frame.flatMap { bestDisplay(for: $0, among: frames) }.map { displays[$0] }
-        guard let displayID = focusedDisplay ?? NSScreen.main?.displayID else { return nil }
+        let focusedIndex = focused?.frame.flatMap { bestDisplay(for: $0, among: frames) }
+        let mainIndex = NSScreen.main?.displayID.flatMap { displays.firstIndex(of: $0) }
+        guard let activeIndex = focusedIndex ?? mainIndex else { return nil }
 
-        let onDisplay = onScreenWindows().filter { window in
-            bestDisplay(for: window.frame, among: frames).map { displays[$0] } == displayID
+        return ScreenLayout(
+            activeDisplay: displays[activeIndex],
+            otherDisplays: displaysAfter(activeIndex, among: frames).map { displays[$0] },
+            focusedWindow: focused, displays: displays, frames: frames
+        )
+    }
+
+    /// The normal windows on a display, front to back.
+    func windows(on display: CGDirectDisplayID) -> [AccessibilityWindow] {
+        let onDisplay = Self.onScreenWindows().filter { window in
+            bestDisplay(for: window.frame, among: frames).map { displays[$0] } == display
         }
-        var windows = accessibilityWindows(matching: onDisplay)
-        if let focused, let index = windows.firstIndex(of: focused) {
+        var windows = Self.accessibilityWindows(matching: onDisplay)
+        if let focusedWindow, let index = windows.firstIndex(of: focusedWindow) {
             windows.insert(windows.remove(at: index), at: 0)
         }
-        return WindowStack(displayID: displayID, windows: windows)
+        return windows
     }
 
     private struct OnScreenWindow {

@@ -17,6 +17,12 @@ presses activate B, C, A, and so on.
 - **Restarting the cycle:** focusing another window, or opening or closing one,
   restarts the cycle from the real on-screen order.
 - **Nothing to cycle:** with fewer than two windows the hotkey does nothing.
+- **Switching displays** (off by default): activates the front normal window of
+  the next display, left to right and then around. Displays without windows are
+  skipped. The mouse pointer stays put.
+- **Double press:** the user can trigger this with two quick presses of the
+  window hotkey instead of a separate one. Only then does a single press wait
+  for a possible second one: 200 ms by default, adjustable from 100 to 500 ms.
 
 ## Interface
 
@@ -25,12 +31,14 @@ presses activate B, C, A, and so on.
 - Menu: "Settings…" and "Quit Window Cycler".
 - The hotkey can be a combination or any single key, such as Num Lock. Settings
   warns when a single key is one people use in other apps. Escape cancels.
-- **Lock keys** (Caps Lock, Num Lock, Scroll Lock) are turned into the keypad comma
-  while one is the hotkey, because macOS doesn't deliver them as reliable key
-  presses. Few keyboards have that key, and people rarely remap to it.
+- **Lock keys** (Caps Lock, Num Lock, Scroll Lock) are each turned into a key of
+  their own that few keyboards have (the keypad comma, the Japanese underscore,
+  and the yen key) while they are a hotkey, because macOS doesn't deliver them
+  as reliable key presses.
   Settings still shows the key the user chose. Quitting or choosing another
   hotkey restores the key, and the user's own key mappings are kept.
-- Settings window: hotkey recorder, "Start at login" switch, and Accessibility
+- Settings window: a hotkey for each action, how to trigger switching displays,
+  the double-press wait, "Start at login" switch, and Accessibility
   permission status. The hotkey and login choice survive restarts.
 
 ## Constraints
@@ -50,4 +58,4 @@ presses activate B, C, A, and so on.
 
 ## Non-goals
 
-Window previews, moving or resizing windows, cycling across displays or Spaces.
+Window previews, moving or resizing windows, mixing windows of several displays or Spaces in one cycle.

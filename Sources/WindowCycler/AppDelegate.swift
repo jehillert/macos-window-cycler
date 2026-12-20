@@ -1,28 +1,35 @@
 import AppKit
+import CycleCore
 import SwiftUI
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private let switcher = WindowSwitcher()
+    private lazy var doublePress = DoublePressDetector(
+        onSingle: { [weak self] in self?.switcher.activateNextWindow() },
+        onDouble: { [weak self] in self?.switcher.activateNextDisplay() }
+    )
     private var settings: AppSettings?
     private var statusItem: NSStatusItem?
     private var settingsWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         AccessibilityWindow.limitWaitingForApps()
-        let hotKey = HotKey { [weak self] in self?.hotKeyPressed() }
-        let settings = AppSettings(hotKey: hotKey)
+        let hotKeys = HotKeyAction.allCases.map { action in
+            (action, HotKey(action: action) { [weak self] in self?.hotKeyPressed(for: action) })
+        }
+        let settings = AppSettings(hotKeys: Dictionary(uniqueKeysWithValues: hotKeys))
         self.settings = settings
         statusItem = makeStatusItem()
 
-        if settings.keyCombo == nil || !settings.hasAccessibilityAccess {
+        if settings.keyCombos[.nextWindow] == nil || !settings.hasAccessibilityAccess {
             showSettings()
         }
     }
 
-    /// Gives a lock key its normal job back.
+    /// Gives lock keys their normal jobs back.
     func applicationWillTerminate(_ notification: Notification) {
-        KeyboardMapping.apply(for: nil)
+        KeyboardMapping.apply(for: [])
     }
 
     /// Opening the app again while it runs is another way to reach Settings.
@@ -31,11 +38,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return false
     }
 
-    private func hotKeyPressed() {
-        if AXIsProcessTrusted() {
-            switcher.activateNextWindow()
-        } else {
+    private func hotKeyPressed(for action: HotKeyAction) {
+        guard let settings, AXIsProcessTrusted() else {
             showSettings()
+            return
+        }
+        switch action {
+        case .nextWindow where settings.displayTrigger == .doublePress:
+            doublePress.press(waiting: .milliseconds(Int(settings.doublePressWait)))
+        case .nextWindow:
+            switcher.activateNextWindow()
+        case .nextDisplay:
+            switcher.activateNextDisplay()
         }
     }
 

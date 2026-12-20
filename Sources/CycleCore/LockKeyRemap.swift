@@ -9,34 +9,48 @@ public struct KeyMapping: Equatable, Sendable {
     }
 }
 
-/// Makes lock keys work as hotkeys by turning them into the keypad comma while in use.
+/// Makes lock keys work as hotkeys by turning each into a stand-in key while in use.
 ///
 /// Caps Lock never reaches apps as a key press, and Num Lock sometimes arrives
-/// as several. The keypad comma behaves like an ordinary key, is found mainly on
-/// Japanese and Brazilian keyboards, and is rarely used for remapping, unlike F13 to F20.
+/// as several. The stand-ins behave like ordinary keys, are found mainly on
+/// Japanese and Brazilian keyboards, and are rarely used for remapping, unlike
+/// F13 to F20.
 public enum LockKeyRemap {
-    private static let standInKeyCode: UInt32 = 95
-    private static let standInUsage: UInt64 = 0x7_0000_0085
+    private struct StandIn {
+        /// The HID usages of the lock key.
+        let replaces: [UInt64]
+        let usage: UInt64
+        let keyCode: UInt32
+    }
 
-    /// The HID usages behind each lock key's key code. macOS gives Scroll Lock
-    /// and F14 the same key code, so both are listed.
-    private static let lockKeyUsages: [UInt32: [UInt64]] = [
-        KeyCombo.capsLockKeyCode: [0x7_0000_0039],
-        KeyCombo.numLockKeyCode: [0x7_0000_0053],
-        KeyCombo.scrollLockKeyCode: [0x7_0000_0047, 0x7_0000_0069],
+    private static let standIns: [UInt32: StandIn] = [
+        // The keypad comma.
+        KeyCombo.numLockKeyCode: StandIn(replaces: [0x7_0000_0053], usage: 0x7_0000_0085, keyCode: 95),
+        // The Japanese underscore key.
+        KeyCombo.capsLockKeyCode: StandIn(replaces: [0x7_0000_0039], usage: 0x7_0000_0087, keyCode: 94),
+        // The yen key. macOS gives Scroll Lock and F14 the same key code, so it replaces both.
+        KeyCombo.scrollLockKeyCode: StandIn(
+            replaces: [0x7_0000_0047, 0x7_0000_0069], usage: 0x7_0000_0089, keyCode: 93
+        ),
     ]
 
     /// The key code that arrives when the user presses `combo`.
     public static func keyCodeToListenFor(_ combo: KeyCombo) -> UInt32 {
-        lockKeyUsages[combo.keyCode] == nil ? combo.keyCode : standInKeyCode
+        standIns[combo.keyCode]?.keyCode ?? combo.keyCode
     }
 
-    /// The mappings macOS should use for `combo`, or for no hotkey.
+    /// The mappings macOS should use while `combos` are the hotkeys.
     /// Keeps the user's own mappings and drops any this app left behind.
-    public static func mappings(for combo: KeyCombo?, keeping current: [KeyMapping]) -> [KeyMapping] {
-        let lockUsages = lockKeyUsages.values.joined()
-        let others = current.filter { !($0.to == standInUsage && lockUsages.contains($0.from)) }
-        let needed = combo.flatMap { lockKeyUsages[$0.keyCode] } ?? []
-        return others + needed.map { KeyMapping(from: $0, to: standInUsage) }
+    public static func mappings(for combos: [KeyCombo], keeping current: [KeyMapping]) -> [KeyMapping] {
+        let own = standIns.values.flatMap(mappings(of:))
+        var result = current.filter { !own.contains($0) }
+        for mapping in combos.compactMap({ standIns[$0.keyCode] }).flatMap(mappings(of:)) where !result.contains(mapping) {
+            result.append(mapping)
+        }
+        return result
+    }
+
+    private static func mappings(of standIn: StandIn) -> [KeyMapping] {
+        standIn.replaces.map { KeyMapping(from: $0, to: standIn.usage) }
     }
 }

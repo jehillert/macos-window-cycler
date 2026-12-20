@@ -2,6 +2,7 @@
 
 A macOS menu bar app. Press your hotkey to bring the next window on the active
 display to the front. Windows on other displays are not part of the cycle.
+A second hotkey, or a double press of the first, moves to the next display.
 
 ## Build and run
 

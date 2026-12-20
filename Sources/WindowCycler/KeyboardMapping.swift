@@ -9,12 +9,12 @@ enum KeyboardMapping {
     private static let property = "UserKeyMapping" as CFString
     private static let client = IOHIDEventSystemClientCreateSimpleClient(kCFAllocatorDefault)
 
-    /// Turns the hotkey's lock key into its stand-in, or back if it isn't one.
+    /// Turns lock keys among the hotkeys into their stand-ins, and others back.
     /// Returns `false` if macOS refuses.
     @discardableResult
-    static func apply(for combo: KeyCombo?) -> Bool {
+    static func apply(for combos: [KeyCombo]) -> Bool {
         let current = read()
-        let wanted = LockKeyRemap.mappings(for: combo, keeping: current)
+        let wanted = LockKeyRemap.mappings(for: combos, keeping: current)
         guard wanted != current else { return true }
         let entries = wanted.map {
             [kIOHIDKeyboardModifierMappingSrcKey: $0.from, kIOHIDKeyboardModifierMappingDstKey: $0.to]
