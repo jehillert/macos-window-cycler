@@ -81,6 +81,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         NSApp.activate()
         settingsWindow?.makeKeyAndOrderFront(nil)
+        // macOS may refuse to activate a menu bar app, which would leave the window
+        // hidden behind the active app's windows.
+        settingsWindow?.orderFrontRegardless()
     }
 
     /// Dropping the window also ends the view's permission checks.
