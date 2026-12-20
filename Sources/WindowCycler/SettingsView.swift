@@ -34,7 +34,7 @@ struct SettingsView: View {
                 LabeledContent("Accessibility access") { accessibilityStatus }
             } footer: {
                 if !settings.hasAccessibilityAccess {
-                    footer("macOS requires this before Window Cycler can switch windows.")
+                    footer("macOS requires this before macos-window-cycler can switch windows.")
                 }
             }
         }

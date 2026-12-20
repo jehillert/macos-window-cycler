@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key><string>local.window-cycler</string>
-    <key>CFBundleName</key><string>Window Cycler</string>
+    <key>CFBundleName</key><string>macos-window-cycler</string>
     <key>CFBundleExecutable</key><string>WindowCycler</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>

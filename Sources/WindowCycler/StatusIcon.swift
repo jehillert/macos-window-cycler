@@ -9,7 +9,7 @@ enum StatusIcon {
             return true
         }
         image.isTemplate = true
-        image.accessibilityDescription = "Window Cycler"
+        image.accessibilityDescription = "macos-window-cycler"
         return image
     }
 

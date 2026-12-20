@@ -1,6 +1,6 @@
-# Window Cycler
+# macos-window-cycler
 
-Window Cycler is a small macOS menu bar app for getting around overlapping
+macos-window-cycler is a small macOS menu bar app for getting around overlapping
 windows from the keyboard. It has two actions:
 
 - **Switch window** brings the next window on the display you're working in to
@@ -10,39 +10,56 @@ windows from the keyboard. It has two actions:
 
 ![Two displays with overlapping windows. Hotkey 1 cycles the windows on the active display. Hotkey 2, or a double press of hotkey 1, moves to the other display.](docs/images/demo.gif)
 
+> [!WARNING]
+> This app was created via 2-hour vibe coding session with Claude. The code
+> has not been rigorously human reviewed. Use it at your own risk.
+
+## Compatibility
+
+macos-window-cycler has only been tested on **macOS 26.7.5 Beta**.
+
+It should also work on these versions, but **none of them have been tested**:
+
+- macOS 14 Sonoma
+- macOS 15 Sequoia
+- Other releases of macOS 26 Tahoe
+- macOS 27
+
+It won't run on macOS 13 or earlier.
+
 ## Install
 
-You need macOS 14 or later and Xcode.
+You need macOS 14 or later and Xcode 16 or later.
 
 1. Clone the repository and build the app:
 
    ```bash
-   git clone https://github.com/jehillert/window-cycler.git
-   cd window-cycler
+   git clone https://github.com/jehillert/macos-window-cycler.git
+   cd macos-window-cycler
    ./build.sh
    ```
 
 2. Copy the app to your Applications folder and open it:
 
    ```bash
-   cp -R "build/Window Cycler.app" /Applications/
-   open "/Applications/Window Cycler.app"
+   cp -R "build/macos-window-cycler.app" /Applications/
+   open "/Applications/macos-window-cycler.app"
    ```
 
 3. In the Settings window that opens, click **Turn On…** next to
-   **Accessibility access**, then switch on Window Cycler in System Settings.
+   **Accessibility access**, then switch on macos-window-cycler in System Settings.
    macOS requires this before an app can switch other apps' windows.
 
-To update, quit Window Cycler, pull the latest code, and repeat steps 1 and 2
+To update, quit macos-window-cycler, pull the latest code, and repeat steps 1 and 2
 without cloning. If you don't have an Apple signing certificate, macOS may ask
 for Accessibility access again after each build.
 
 ## Use
 
-Window Cycler has no Dock icon. Look for the stacked windows in the menu bar,
+macos-window-cycler has no Dock icon. Look for the stacked windows in the menu bar,
 shown here on the left:
 
-<img src="docs/images/menu-bar.png" alt="The Window Cycler icon, three stacked windows, at the left of a row of menu bar icons" width="250">
+<img src="docs/images/menu-bar.png" alt="The macos-window-cycler icon, three stacked windows, at the left of a row of menu bar icons" width="250">
 
 Click the icon and choose **Settings…**
 
@@ -73,15 +90,20 @@ right, then starts again. Displays with no open windows are skipped.
 
 ### Start at login
 
-Turn this on to open Window Cycler whenever you log in or restart.
+Turn this on to open macos-window-cycler whenever you log in or restart.
+
+Move the app to your Applications folder first. macOS opens the copy that was
+running when you turned this on, and the one in the `build` folder is replaced
+every time you build. If you already turned it on from there, quit Window
+Cycler, move it from `build` to Applications, and open it from there.
 
 ## Good to know
 
 - Minimized windows, hidden apps, and windows on other desktops (Spaces) are
   skipped.
 - If a lock key doesn't go back to normal after the app crashes, open and quit
-  Window Cycler, or restart your Mac.
-- Window Cycler writes a short entry to the macOS log each time it switches. It
+  macos-window-cycler, or restart your Mac.
+- macos-window-cycler writes a short entry to the macOS log each time it switches. It
   contains app names and timings, never window titles, and stays on your Mac.
 
 ## Development
@@ -89,7 +111,7 @@ Turn this on to open Window Cycler whenever you log in or restart.
 | Command | What it does |
 |---|---|
 | `swift test` | Runs the tests. |
-| `./build.sh` | Tests, builds, and signs `build/Window Cycler.app`. |
+| `./build.sh` | Tests, builds, and signs `build/macos-window-cycler.app`. |
 | `./make-icon.sh` | Redraws the app icon after a change to `StatusIcon.swift`. |
 | `./make-demo.sh` | Redraws the animation above. |
 
@@ -97,3 +119,12 @@ Turn this on to open Window Cycler whenever you log in or restart.
 - `Sources/WindowCycler`: window control, hotkeys, menu bar icon, and settings.
 - `Tools`: draws the app icon and the animation.
 - `docs/superpowers`: design and plan.
+
+## Contributing
+
+This repository is not actively maintained, but pull requests are welcome.
+
+## License
+
+macos-window-cycler is free for anyone to use, change, and share under the
+[MIT License](LICENSE).

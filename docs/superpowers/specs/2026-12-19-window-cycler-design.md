@@ -1,4 +1,4 @@
-# Window Cycler: design
+# macos-window-cycler: design
 
 Status: approved 2026-12-19
 
@@ -28,7 +28,7 @@ presses activate B, C, A, and so on.
 
 - Menu bar only, no Dock icon. The icon is a monochrome template image of
   stacked windows, so macOS tints it like the other menu bar icons.
-- Menu: "Settings…" and "Quit Window Cycler".
+- Menu: "Settings…" and "Quit macos-window-cycler".
 - The hotkey can be a combination or any single key, such as Num Lock. Settings
   warns when a single key is one people use in other apps. Escape cancels.
 - **Lock keys** (Caps Lock, Num Lock, Scroll Lock) are each turned into a key of

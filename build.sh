@@ -1,9 +1,9 @@
 #!/bin/bash
-# Tests, builds, and signs "build/Window Cycler.app".
+# Tests, builds, and signs "build/macos-window-cycler.app".
 set -euo pipefail
 cd "$(dirname "$0")"
 
-app="build/Window Cycler.app"
+app="build/macos-window-cycler.app"
 
 swift test --quiet
 swift build -c release

@@ -161,7 +161,7 @@ final class AppSettings {
             loginMessage = error.localizedDescription
         }
         if SMAppService.mainApp.status == .requiresApproval {
-            loginMessage = "Allow Window Cycler under Login Items in System Settings."
+            loginMessage = "Allow macos-window-cycler under Login Items in System Settings."
             SMAppService.openSystemSettingsLoginItems()
         }
         refresh()

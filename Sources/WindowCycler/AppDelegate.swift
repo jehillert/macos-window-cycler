@@ -56,13 +56,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func makeStatusItem() -> NSStatusItem {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.button?.image = StatusIcon.make()
-        item.button?.toolTip = "Window Cycler"
+        item.button?.toolTip = "macos-window-cycler"
 
         let menu = NSMenu()
         menu.addItem(withTitle: "Settings…", action: #selector(showSettings), keyEquivalent: ",").target = self
         menu.addItem(.separator())
         menu.addItem(
-            withTitle: "Quit Window Cycler", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"
+            withTitle: "Quit macos-window-cycler", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"
         )
         item.menu = menu
         return item
@@ -72,7 +72,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         guard let settings else { return }
         if settingsWindow == nil {
             let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(settings: settings)))
-            window.title = "Window Cycler Settings"
+            window.title = "macos-window-cycler Settings"
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.delegate = self

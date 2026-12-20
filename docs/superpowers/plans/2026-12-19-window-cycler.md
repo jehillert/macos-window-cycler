@@ -1,4 +1,4 @@
-# Window Cycler Implementation Plan
+# macos-window-cycler Implementation Plan
 
 **Goal:** A menu bar app whose hotkey cycles the windows on the active display.
 **Spec:** `docs/superpowers/specs/2026-12-19-window-cycler-design.md`
